@@ -46,7 +46,7 @@ export default function Learn() {
   return (
     <div className="stack-lg learn">
       <PageHead eyebrow={week.length ? `Learning · ${dayNum(week[0])}–${dayNum(week[6])} ${monthShort(week[6])}` : "Learning"} title="Learn">
-        Two short blocks a day: know the business, then sound like an operator. About 25 minutes.
+        Short daily blocks: know the business, then sound like an operator. 10 to 25 minutes.
       </PageHead>
 
       {error && !data ? (
@@ -72,8 +72,8 @@ export default function Learn() {
                   <span className="learn-day-n">{dayName(d)}</span>
                   <span className="learn-day-d">{dayNum(d)}</span>
                   <span className="learn-dots" aria-label={`${isDone(r, "domain") ? "Business done" : "Business to do"}, ${isDone(r, "voice") ? "voice done" : "voice to do"}`}>
-                    <i className={isDone(r, "domain") ? "on" : ""} />
-                    <i className={isDone(r, "voice") ? "on" : ""} />
+                    {(!r || r.domain_ref) && <i className={isDone(r, "domain") ? "on" : ""} />}
+                    {(!r || r.voice_ref) && <i className={isDone(r, "voice") ? "on" : ""} />}
                   </span>
                 </button>
               );

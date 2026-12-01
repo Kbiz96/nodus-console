@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mondayOf, pickDay, practicePrompt, streak, weekDays, type LearnDay } from "../src/lib/learnweek.ts";
+import { dayComplete, mondayOf, pickDay, practicePrompt, streak, weekDays, type LearnDay } from "../src/lib/learnweek.ts";
 
 const d = (day: string, domain = false, voice = false): LearnDay => ({
   day, theme: null, domain_ref: "x", domain_part: 0, domain_title: "t", voice_ref: "v",
@@ -35,4 +35,14 @@ test("practicePrompt keeps the Nodus rules and asks for a scorecard", () => {
   const p = practicePrompt("Answer first", "Lead with the answer.", "Monday");
   assert.ok(p.includes("Answer first") && p.includes("scorecard"));
   assert.ok(p.includes("no fees") && p.includes("introductions only"));
+});
+
+test("dayComplete counts only the blocks planned for that day", () => {
+  const solo = (done: boolean): LearnDay => ({ ...d("2026-12-01", done), voice_ref: null });
+  assert.equal(dayComplete(solo(true)), true);
+  assert.equal(dayComplete(solo(false)), false);
+  assert.equal(dayComplete(d("2026-12-01", true, false)), false);
+  assert.equal(dayComplete(d("2026-12-01", true, true)), true);
+  assert.equal(dayComplete({ ...d("2026-12-01"), domain_ref: null, voice_ref: null }), false);
+  assert.equal(dayComplete(undefined), false);
 });

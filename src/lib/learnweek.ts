@@ -50,7 +50,9 @@ export function pickDay(rows: LearnDay[], today: string): string | null {
 }
 
 export const isDone = (r: LearnDay | undefined, b: Block) => !!(b === "domain" ? r?.domain_done_at : r?.voice_done_at);
-export const dayComplete = (r: LearnDay | undefined) => isDone(r, "domain") && isDone(r, "voice");
+/** A day is complete when every block planned for it is done (a day may plan only one block, e.g. the GPU finance track). */
+export const dayComplete = (r: LearnDay | undefined) =>
+  !!r && !!(r.domain_ref || r.voice_ref) && (!r.domain_ref || isDone(r, "domain")) && (!r.voice_ref || isDone(r, "voice"));
 
 /** Days in a row with both blocks done, ending today (or yesterday, if today is not finished yet). */
 export function streak(rows: LearnDay[], today: string): number {
