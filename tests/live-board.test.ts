@@ -77,3 +77,16 @@ test("requirementsByDay: newest first, grouped by arrival, passed last", () => {
   ]);
   assert.equal(arrivedLabel("2026-12-01", "2026-12-03"), "2d ago");
 });
+
+import { carouselOrder } from "../src/lib/liveBoard.ts";
+
+test("carouselOrder: call today first, then hot to cold, newest within, passed left out", () => {
+  const o = carouselOrder([
+    row({ title: "warm-new", section: "requirement", heat: "warm", received: "2026-12-03" }),
+    row({ title: "hot-old", section: "requirement", heat: "hot", received: "2026-11-18" }),
+    row({ title: "hot-new", section: "requirement", heat: "hot", received: "2026-12-03" }),
+    row({ title: "call", section: "requirement", heat: "warm", call: "Call today 16:20", received: "2026-12-01" }),
+    row({ title: "passed", section: "requirement", heat: "cold", bucket: "closed" }),
+  ]);
+  assert.deepEqual(o.map((r) => r.title), ["call", "hot-new", "hot-old", "warm-new"]);
+});

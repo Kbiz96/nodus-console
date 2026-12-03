@@ -49,6 +49,8 @@ const TAB_FOR: Record<string, Tab> = { approve: "send", linkedin: "linkedin", re
 function jumpTo(id: string): void {
   const tab = TAB_FOR[id];
   if (tab) window.dispatchEvent(new CustomEvent<Tab>("nodus-home-tab", { detail: tab }));
+  const wrap = document.getElementById("work-wrap");
+  if (tab && wrap instanceof HTMLDetailsElement) wrap.open = true;
   window.setTimeout(() => {
     const el = document.getElementById(tab ? "work" : id);
     if (!el) return;
@@ -138,21 +140,15 @@ export default function Home() {
     <div className="home">
       <header className="home-head">
         <p className="home-dateline"><span>{ukLongDate(now)}</span> {greeting(now)}, Kuran.</p>
-        {brief?.headline ? (
-          <h1 className="home-headline">{brief.headline}</h1>
-        ) : (
-          <h1 className="home-headline is-quiet" aria-busy={waiting || undefined}>{waiting ? "Getting today’s brief…" : brief ? "Here’s what moves money today." : briefMissingNote(now)}</h1>
-        )}
-        <p className="sendline is-on" role="status">
-          <span className="sendline-dot" aria-hidden />
-          {sendStatusText(sendEnabled)}
-        </p>
+        {brief?.headline && <h1 className="home-headline">{brief.headline}</h1>}
       </header>
 
       <LiveBoard today={day} />
 
 
-      <section className="work" id="work" aria-label="Work">
+      <details className="home-more" id="work-wrap">
+        <summary><span>Inbox: emails to send, LinkedIn, replies, plan</span><span className="muted small">{drafts ?? 0} drafts · {owed.length} replies owed</span></summary>
+      <section className="work home-more-body" id="work" aria-label="Work">
         <div className="work-tabs" role="tablist" aria-label="What to work on">
           {tabs.map((t) => (
             <button key={t.id} type="button" role="tab" id={`tab-${t.id}`} aria-selected={tab === t.id} aria-controls={`panel-${t.id}`}
@@ -243,6 +239,7 @@ export default function Home() {
           )}
         </div>
       </section>
+      </details>
 
       <details className="home-mandates" id="signed-mandates">
         <summary>

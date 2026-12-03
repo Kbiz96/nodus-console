@@ -8,6 +8,7 @@ import {
   type BoardRow, type BoardSection, type Match, type Party,
 } from "../lib/liveBoard.ts";
 import { loadBook, MatchList } from "./Matchmaking.tsx";
+import { DemandCarousel } from "./DemandCarousel.tsx";
 import { ErrorBox, Loading } from "./ui.tsx";
 
 export async function loadBoard(): Promise<BoardRow[]> {
@@ -34,7 +35,6 @@ export default function LiveBoard({ today }: { today: string }) {
   const q = useLoad(loadBoard, "live-board");
   const bookQ = useLoad(loadBook, "book");
   const [tab, setTab] = useState<Tab>("matches");
-  const [allMine, setAllMine] = useState(false);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
 
   if (q.error && !q.data) return <ErrorBox error={q.error} onRetry={q.reload} />;
@@ -60,68 +60,69 @@ export default function LiveBoard({ today }: { today: string }) {
       <div className="today-sec">
         <h2 id="h-demand">Demand on the desk</h2>
         <span className="desk-acts">
-          <span className="muted small">{open.length} open · {fresh} new this week · updated {fmtDateTime(asOf)}</span>
+          <span className="muted small">{open.length} open · {fresh} new this week · {fmtDateTime(asOf)}</span>
           <Link to="/live" className="btn">Live deals →</Link>
           <Link to="/book" className="btn">Book →</Link>
         </span>
       </div>
 
-      <div className="lb-cap" aria-label="Capacity in nodes">
-        <div><span className="k">Buyers need · Dec/Jan</span><b>{cap.demandNow}</b><span className="muted">nodes</span></div>
-        <div><span className="k">We can place · Dec–Feb</span><b>{cap.supplyNow}</b><span className="muted">nodes</span></div>
-        <div><span className="k">Buyers need · Q1–Q2</span><b>{cap.demandQ1}</b><span className="muted">nodes</span></div>
-        <div><span className="k">We can place · Q1</span><b>{cap.supplyQ1}</b><span className="muted">nodes</span></div>
-      </div>
-
-      <div className="rq">
-        {days.map((g) => (
-          <div key={g.id} className={`rq-day rq-${g.id}`}>
-            <h3 className="rq-dayhead"><span>{g.label}</span><span className="muted">{g.rows.length}</span></h3>
-            <ul className="rq-list">
-              {g.rows.map((r) => <ReqRow key={r.id} r={r} today={today} book={book} onDone={() => void done(r)} />)}
-            </ul>
-          </div>
-        ))}
-      </div>
+      <DemandCarousel rows={rows} book={book} today={today} onDone={(r) => void done(r)} />
 
       {mine.length > 0 && (
-        <div className="lb-mine">
-          <h3>On you · do these first ({mine.length})</h3>
-          <ol>
-            {(allMine ? mine : mine.slice(0, 5)).map((r) => {
-              const d = dueLabel(r.due, today);
-              return (
-                <li key={r.id}>
-                  {d.text && <span className={`lb-due ${d.tone}`}>{d.tone ? d.text : fmtDate(d.text)}</span>}
-                  <strong>{r.section === "requirement" ? r.who ?? r.title : r.title}</strong>
-                  <span className="lb-mine-next">{r.next_step}</span>
-                </li>
-              );
-            })}
-          </ol>
-          {mine.length > 5 && <button type="button" className="link-btn" onClick={() => setAllMine(!allMine)}>{allMine ? "Show top 5" : `Show all ${mine.length}`}</button>}
+        <div className="lb-mine-wrap">
+          <h3 className="muted-head">On you · next 3</h3>
+          <ul className="lb-mine-3">
+            {mine.slice(0, 3).map((r) => (
+              <li key={r.id}><strong>{r.section === "requirement" ? r.who ?? r.title : r.title}</strong><span>{r.next_step}</span></li>
+            ))}
+          </ul>
         </div>
       )}
 
-      <div className="work-tabs" role="tablist" aria-label="Matching and supply">
-        {TABS.map((t) => (
-          <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={`work-tab${tab === t.id ? " is-on" : ""}`} onClick={() => setTab(t.id)}>
-            {t.label}<span className="work-n">{count(t.id)}</span>
-          </button>
-        ))}
-      </div>
-      <div className="lb-panel" role="tabpanel">
-        {tab === "matches" ? (
-          book ? <MatchList matches={book.matches} parties={book.parties} bookLink /> : bookQ.error ? <ErrorBox error={bookQ.error} onRetry={bookQ.reload} /> : <Loading what="Getting matches…" />
-        ) : groupBoard(rows, tab).map((g) => (
-          <div key={g.id} className={`lb-group lb-${g.id}`}>
-            <h3 className="muted-head">{g.label} · {g.rows.length}</h3>
-            <ul className="lb-list">
-              {g.rows.map((r) => <BoardCard key={r.id} r={r} today={today} onDone={() => void done(r)} supply={tab === "supply"} />)}
-            </ul>
+      <details className="home-more">
+        <summary><span>Matches, supply and capacity</span><span className="muted small">{count("matches")} matches · {count("supply")} supply lots</span></summary>
+        <div className="home-more-body lb">
+          <div className="lb-cap" aria-label="Capacity in nodes">
+            <div><span className="k">Buyers need · Dec/Jan</span><b>{cap.demandNow}</b><span className="muted">nodes</span></div>
+            <div><span className="k">We can place · Dec–Feb</span><b>{cap.supplyNow}</b><span className="muted">nodes</span></div>
+            <div><span className="k">Buyers need · Q1–Q2</span><b>{cap.demandQ1}</b><span className="muted">nodes</span></div>
+            <div><span className="k">We can place · Q1</span><b>{cap.supplyQ1}</b><span className="muted">nodes</span></div>
           </div>
-        ))}
-      </div>
+          <div className="work-tabs" role="tablist" aria-label="Matching and supply">
+            {TABS.map((t) => (
+              <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={`work-tab${tab === t.id ? " is-on" : ""}`} onClick={() => setTab(t.id)}>
+                {t.label}<span className="work-n">{count(t.id)}</span>
+              </button>
+            ))}
+          </div>
+          <div className="lb-panel" role="tabpanel">
+            {tab === "matches" ? (
+              book ? <MatchList matches={book.matches} parties={book.parties} bookLink /> : bookQ.error ? <ErrorBox error={bookQ.error} onRetry={bookQ.reload} /> : <Loading what="Getting matches…" />
+            ) : groupBoard(rows, tab).map((g) => (
+              <div key={g.id} className={`lb-group lb-${g.id}`}>
+                <h3 className="muted-head">{g.label} · {g.rows.length}</h3>
+                <ul className="lb-list">
+                  {g.rows.map((r) => <BoardCard key={r.id} r={r} today={today} onDone={() => void done(r)} supply={tab === "supply"} />)}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </details>
+
+      <details className="home-more">
+        <summary><span>All demand as a list, by date</span><span className="muted small">{open.length} open</span></summary>
+        <div className="home-more-body rq">
+          {days.map((g) => (
+            <div key={g.id} className={`rq-day rq-${g.id}`}>
+              <h3 className="rq-dayhead"><span>{g.label}</span><span className="muted">{g.rows.length}</span></h3>
+              <ul className="rq-list">
+                {g.rows.map((r) => <ReqRow key={r.id} r={r} today={today} book={book} onDone={() => void done(r)} />)}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </details>
     </section>
   );
 }

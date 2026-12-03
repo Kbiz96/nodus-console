@@ -3,6 +3,7 @@
 
 export type BoardSection = "deal" | "requirement" | "capital" | "supply";
 export type Ball = "Kuran" | "Them" | "Waiting";
+export type Heat = "hot" | "warm" | "cool" | "cold";
 
 export interface BoardRow {
   id: string;
@@ -23,10 +24,15 @@ export interface BoardRow {
   received: string | null;
   channel: string | null;
   party_id: string | null;
+  heat: Heat | null;
+  size: string | null;
+  gpu: string | null;
+  rfs: string | null;
+  call: string | null;
   as_of: string;
 }
 
-export const BOARD_COLS = "id,section,bucket,rank,title,who,what,status,next_step,ball,due,protected,source,deal_id,nodes,received,channel,party_id,as_of";
+export const BOARD_COLS = "id,section,bucket,rank,title,who,what,status,next_step,ball,due,protected,source,deal_id,nodes,received,channel,party_id,heat,size,gpu,rfs,call,as_of";
 
 /** Bucket order and labels per section; unknown buckets go last under their own name. */
 export const BUCKETS: Record<BoardSection, { id: string; label: string }[]> = {
@@ -175,4 +181,16 @@ export function arrivedLabel(day: string | null, today: string): string {
   if (a === 0) return "Today";
   if (a === 1) return "Yesterday";
   return `${a}d ago`;
+}
+
+export const HEAT_LABEL: Record<Heat, string> = { hot: "Hot · Dec/Jan", warm: "Warm · Q1", cool: "Later / sites", cold: "Quiet" };
+const HEAT_ORDER: Heat[] = ["hot", "warm", "cool", "cold"];
+
+/** Carousel order: a call today first, then hot → cold, newest in first within each. Passed ones are left out. */
+export function carouselOrder(rows: BoardRow[]): BoardRow[] {
+  const today = (r: BoardRow) => (r.call && /today/i.test(r.call) ? 0 : 1);
+  const heat = (r: BoardRow) => HEAT_ORDER.indexOf(r.heat ?? "cold");
+  return rows
+    .filter((r) => r.section === "requirement" && r.bucket !== "closed")
+    .sort((a, b) => today(a) - today(b) || heat(a) - heat(b) || (b.received ?? "").localeCompare(a.received ?? "") || a.rank - b.rank);
 }
