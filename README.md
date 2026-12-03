@@ -4,6 +4,7 @@ The private web console for the Nodus Origination Engine. Three screens run the 
 **Engine**. Everything else (Leads desk, Mandates, Priorities, Contacts, Deals, Outreach log, Daily report, Signals,
 Sources, Spend, Import, Search) sits under More. Review (`#/review`) still works but is not in the nav.
 
+- **Live board** (top of Today, 3 Dec 2026): one consolidated list from CRM, Gmail, Slack and Granola in `live_board` (section deal / requirement / capital / supply, bucket, ball = Kuran / Them / Waiting, due, protected). "On you" lists what waits on Kuran, soonest first; tabs show Live deals, Requirements, Capital asks and Supply to place; Done sets `active = false`. Rows are rewritten by the sweep, not by the page. Rules in `src/lib/liveBoard.ts` (unit-tested).
 - **Today** (`#/`, the home screen): the brief's headline and the sending line: "Emails go out from your Gmail when you
   press Send." There are no scheduled sends. Below the Send deck: **Older approved (pre-27 Oct style)** (Review or
   Park all; never sent automatically) and **Sent & replies** (the `activity` action of `nodus-apollo`: replied first with

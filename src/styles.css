@@ -1658,3 +1658,39 @@ details.home-mandates[open] > summary > span:first-child::before { content: "−
 .sent-row .sent-who { flex: 1 1 12rem; }
 .mrow.has-x > .mrow-line { padding-right: 2.6rem; }
 .do-acts .x-dismiss { margin-left: auto; }
+
+/* Live board (front page, 3 Dec 2026): live deals, requirements, capital asks, supply. */
+.lb { display: flex; flex-direction: column; gap: 0.9rem; margin-bottom: 2.2rem; }
+.lb-mine { border: 1px solid rgba(118, 178, 165, 0.45); background: var(--teal-soft); padding: 0.85rem 1rem; }
+.lb-mine h3 { margin: 0 0 0.5rem; font-size: 0.95rem; }
+.lb-mine ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.lb-mine li { font-size: 0.9rem; line-height: 1.45; }
+.lb-mine li strong { margin-right: 0.4rem; }
+.lb-mine-next { color: var(--ink-2); }
+.lb-mine .lb-due { margin-right: 0.45rem; }
+.lb-panel { display: flex; flex-direction: column; gap: 1.2rem; }
+.lb-group h3 { margin: 0 0 0.45rem; }
+.lb-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 0.6rem; }
+.lb-row { border: 1px solid var(--line); background: rgba(16, 24, 23, 0.88); padding: 0.75rem 0.85rem; display: flex; gap: 0.75rem; justify-content: space-between; min-width: 0; }
+.lb-row.is-late { border-color: rgba(255, 138, 122, 0.45); }
+.lb-closing .lb-row, .lb-now .lb-row { border-left: 2px solid var(--teal); }
+.lb-cooling .lb-row { opacity: 0.72; }
+.lb-main { min-width: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.lb-main p { margin: 0; }
+.lb-title { font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+.lb-title a { color: var(--ink); }
+.lb-who { font-size: 0.8rem; color: var(--ink-3); }
+.lb-what { font-size: 0.86rem; color: var(--ink-2); }
+.lb-status { font-size: 0.84rem; color: var(--ink-3); }
+.lb-next { font-size: 0.86rem; }
+.lb-next span { font: 500 10px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--mint); margin-right: 0.3rem; }
+.lb-tag { font: 500 9.5px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; border: 1px solid currentColor; padding: 2px 5px; }
+.lb-side { display: flex; flex-direction: column; align-items: flex-end; gap: 0.35rem; flex-shrink: 0; }
+.lb-ball { font: 500 10px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 6px; border: 1px solid var(--line); color: var(--ink-3); white-space: nowrap; }
+.lb-ball.is-kuran { color: var(--warn); border-color: rgba(240, 194, 122, 0.5); background: var(--warn-soft); }
+.lb-due { font: 500 11px/1 var(--mono); color: var(--ink-3); white-space: nowrap; }
+.lb-due.late { color: var(--bad); }
+.lb-due.today { color: var(--warn); }
+.lb-done { margin-top: auto; background: none; border: 1px solid var(--line); color: var(--ink-4); font: 500 11px/1 var(--sans); padding: 4px 8px; cursor: pointer; }
+.lb-done:hover { color: var(--ink); border-color: var(--teal); }
+@media (max-width: 640px) { .lb-list { grid-template-columns: minmax(0, 1fr); } }

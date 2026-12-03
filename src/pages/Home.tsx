@@ -25,6 +25,7 @@ import { ErrorBox, Loading, useTitle } from "../components/ui.tsx";
 import { usePriorities } from "./Leads.tsx";
 import { DismissButton, dismissWithUndo, useDismissed } from "../components/Dismiss.tsx";
 import { filterDismissed } from "../lib/dismiss.ts";
+import LiveBoard from "../components/LiveBoard.tsx";
 
 const TABS = ["send", "linkedin", "replies", "questions", "plan"] as const;
 type Tab = (typeof TABS)[number];
@@ -148,6 +149,8 @@ export default function Home() {
           {sendStatusText(sendEnabled)}
         </p>
       </header>
+
+      <LiveBoard today={day} />
 
       <section className="desk" aria-labelledby="h-desk">
         <div className="today-sec">
