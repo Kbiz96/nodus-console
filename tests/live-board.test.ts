@@ -33,3 +33,30 @@ test("dueLabel flags overdue and today", () => {
   assert.equal(dueLabel("2026-12-03", "2026-12-03").text, "Today");
   assert.equal(dueLabel(null, "2026-12-03").text, "");
 });
+
+import { capacity, daysSince, groupMatches, matchesFor, type Match } from "../src/lib/liveBoard.ts";
+
+const m = (o: Partial<Match>): Match => ({ id: o.need ?? "m", rank: 1, need: "n", buyer_id: null, supplier_id: null, offer: null, fit: "ok", status: "idea", gap: null, next_step: null, ball: null, ...o });
+
+test("groupMatches puts contracts before intros before ideas, blocked last", () => {
+  const g = groupMatches([m({ need: "a", status: "idea" }), m({ need: "b", status: "blocked" }), m({ need: "c", status: "contract" }), m({ need: "d", status: "intro" })]);
+  assert.deepEqual(g.map((x) => x.id), ["contract", "intro", "idea", "blocked"]);
+});
+
+test("matchesFor finds a party on either side", () => {
+  const ms = [m({ need: "1", buyer_id: "x" }), m({ need: "2", supplier_id: "x" }), m({ need: "3", buyer_id: "y" })];
+  assert.deepEqual(matchesFor("x", ms).map((x) => x.need), ["1", "2"]);
+});
+
+test("daysSince and capacity", () => {
+  assert.equal(daysSince("2026-11-30", "2026-12-03"), 3);
+  assert.equal(daysSince(null, "2026-12-03"), null);
+  const c = capacity([
+    row({ section: "requirement", bucket: "now", nodes: 128 }),
+    row({ section: "requirement", bucket: "q1", nodes: 64 }),
+    row({ section: "supply", bucket: "now", nodes: 8 }),
+    row({ section: "supply", bucket: "jan", nodes: 40 }),
+    row({ section: "supply", bucket: "q1", nodes: null }),
+  ]);
+  assert.deepEqual(c, { demandNow: 128, demandQ1: 64, supplyNow: 48, supplyQ1: 0 });
+});

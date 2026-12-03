@@ -1694,3 +1694,66 @@ details.home-mandates[open] > summary > span:first-child::before { content: "−
 .lb-done { margin-top: auto; background: none; border: 1px solid var(--line); color: var(--ink-4); font: 500 11px/1 var(--sans); padding: 4px 8px; cursor: pointer; }
 .lb-done:hover { color: var(--ink); border-color: var(--teal); }
 @media (max-width: 640px) { .lb-list { grid-template-columns: minmax(0, 1fr); } }
+
+/* Capacity strip + matchmaking + the Book (3 Dec 2026). Calm: one colour per meaning. */
+.lb-cap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 1px; background: var(--line-soft); border: 1px solid var(--line); }
+.lb-cap > div { background: var(--panel); padding: 0.7rem 0.9rem; display: flex; flex-direction: column; gap: 0.15rem; }
+.lb-cap .k { font: 500 9.5px/1.3 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-4); }
+.lb-cap b { font: 600 1.6rem/1.1 var(--sans); color: var(--mint); font-variant-numeric: tabular-nums; }
+.lb-cap .muted { font-size: 0.75rem; }
+.lb-book { background: var(--teal-soft); display: grid; place-items: center; padding: 0 1rem; font-weight: 600; }
+@media (max-width: 760px) { .lb-cap { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lb-book { grid-column: 1 / -1; padding: 0.6rem; } }
+
+.mm { display: flex; flex-direction: column; gap: 1.1rem; }
+.mm-group h3 { margin: 0 0 0.45rem; }
+.mm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.mm-row { border: 1px solid var(--line); border-left: 3px solid var(--line); background: rgba(16, 24, 23, 0.88); padding: 0.65rem 0.85rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.mm-row.fit-strong { border-left-color: var(--good); }
+.mm-row.fit-ok { border-left-color: var(--teal); }
+.mm-row.fit-stretch { border-left-color: var(--warn); }
+.mm-contract .mm-row, .mm-won .mm-row { background: rgba(126, 224, 168, 0.06); }
+.mm-blocked .mm-row { opacity: 0.6; }
+.mm-row p { margin: 0; font-size: 0.86rem; }
+.mm-pair { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; font-weight: 600; font-size: 0.98rem; }
+.mm-arrow { color: var(--ink-4); font-weight: 400; }
+.mm-seller { color: var(--mint); }
+.mm-fit { margin-left: auto; font: 500 10px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.mm-fit.fit-strong { color: var(--good); }
+.mm-fit.fit-stretch { color: var(--warn); }
+.mm-need b, .mm-gap b { font: 500 10px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-4); margin-right: 0.2rem; }
+.mm-gap { color: var(--ink-3); }
+.mm-next { display: flex; align-items: baseline; gap: 0.5rem; }
+
+.book { display: flex; flex-direction: column; gap: 0.9rem; }
+.book-head h1 { margin: 0; }
+.book-head p { margin: 0.25rem 0 0; }
+.book-hint { margin: 0; }
+.book-filters { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+.book-filters .chip { background: none; border: 1px solid var(--line); color: var(--ink-2); padding: 0.4rem 0.75rem; font: 500 13px/1 var(--sans); cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 36px; }
+.book-filters .chip.is-on { border-color: var(--teal); color: var(--ink); background: var(--teal-soft); }
+.book-search { margin-left: auto; min-width: 220px; max-width: 320px; }
+.book-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 0.7rem; }
+.book-card { border: 1px solid var(--line); background: rgba(16, 24, 23, 0.88); padding: 0.85rem 0.95rem; display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+.book-card p { margin: 0; }
+.book-card.st-live { border-color: rgba(126, 224, 168, 0.4); }
+.book-card.st-cold { opacity: 0.6; }
+.book-top { display: flex; align-items: center; gap: 0.5rem; }
+.book-name { margin: 0; font-size: 1.05rem; flex: 1; min-width: 0; }
+.book-name a { color: var(--ink); }
+.book-state { font: 500 10px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-4); }
+.st-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ink-4); flex-shrink: 0; display: inline-block; }
+.st-live .st-dot { background: var(--good); box-shadow: 0 0 8px rgba(126, 224, 168, 0.6); }
+.st-in_contact .st-dot { background: var(--teal); }
+.st-prospect .st-dot { background: var(--warn); }
+.st-cold .st-dot { background: var(--ink-4); }
+.book-people { font-size: 0.8rem; color: var(--ink-3); }
+.book-sum { font-size: 0.88rem; color: var(--ink-2); line-height: 1.45; }
+.book-sum b { font: 500 10px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--mint); margin-right: 0.25rem; }
+.book-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.book-gate { font-size: 0.75rem; color: var(--ink-3); border: 1px dashed var(--line); padding: 2px 6px; }
+.book-gate.ok { color: var(--good); border-style: solid; border-color: rgba(126, 224, 168, 0.4); }
+.book-foot { margin-top: auto; display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.78rem; }
+.book-stale { color: var(--warn); }
+.book-matches summary { cursor: pointer; color: var(--mint); font-size: 0.82rem; }
+.book-matches .mm { margin-top: 0.5rem; }
+@media (max-width: 640px) { .book-grid { grid-template-columns: minmax(0, 1fr); } .book-search { margin-left: 0; max-width: none; width: 100%; } }

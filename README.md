@@ -5,6 +5,7 @@ The private web console for the Nodus Origination Engine. Three screens run the 
 Sources, Spend, Import, Search) sits under More. Review (`#/review`) still works but is not in the nav.
 
 - **Live board** (top of Today, 3 Dec 2026): one consolidated list from CRM, Gmail, Slack and Granola in `live_board` (section deal / requirement / capital / supply, bucket, ball = Kuran / Them / Waiting, due, protected). "On you" lists what waits on Kuran, soonest first; tabs show Live deals, Requirements, Capital asks and Supply to place; Done sets `active = false`. Rows are rewritten by the sweep, not by the page. Rules in `src/lib/liveBoard.ts` (unit-tested).
+- **Book** (`#/book`, second in the nav): every offtaker, operator and broker in play (`board_parties`: side, state live / in contact / prospect / cold, needs or has, NodusX listings, gate, last touch, next step, whose ball), plus **Matches** (`board_matches`: buyer ⟷ supplier, need, offer, fit, status idea → offered → intro → contract → won, gap, next step). Matches is also the first tab of the Live board, under a capacity strip (nodes buyers need vs nodes we can place, Dec–Feb and Q1). Rows are rewritten by the sweep.
 - **Today** (`#/`, the home screen): the brief's headline and the sending line: "Emails go out from your Gmail when you
   press Send." There are no scheduled sends. Below the Send deck: **Older approved (pre-27 Oct style)** (Review or
   Park all; never sent automatically) and **Sent & replies** (the `activity` action of `nodus-apollo`: replied first with

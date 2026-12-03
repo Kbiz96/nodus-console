@@ -3,14 +3,17 @@ import { Link } from "react-router-dom";
 import { supabase, must } from "../lib/supabase.ts";
 import { useLoad } from "../lib/useLoad.ts";
 import { fmtDate, fmtDateTime } from "../lib/format.ts";
-import { BOARD_COLS, dueLabel, groupBoard, onKuran, type BoardRow, type BoardSection } from "../lib/liveBoard.ts";
+import { BOARD_COLS, capacity, dueLabel, groupBoard, onKuran, type BoardRow, type BoardSection } from "../lib/liveBoard.ts";
+import { loadBook, MatchList } from "./Matchmaking.tsx";
 import { ErrorBox, Loading } from "./ui.tsx";
 
 async function loadBoard(): Promise<BoardRow[]> {
   return must(await supabase.from("live_board").select(BOARD_COLS).eq("active", true).order("rank").limit(300)) as unknown as BoardRow[];
 }
 
-const TABS: { id: BoardSection; label: string }[] = [
+type Tab = BoardSection | "matches";
+const TABS: { id: Tab; label: string }[] = [
+  { id: "matches", label: "Matches" },
   { id: "deal", label: "Live deals" },
   { id: "requirement", label: "Requirements" },
   { id: "capital", label: "Capital asks" },
@@ -20,7 +23,9 @@ const TABS: { id: BoardSection; label: string }[] = [
 /** Front-page board: what is live, what buyers need, and what's on Kuran. One list from every source. */
 export default function LiveBoard({ today }: { today: string }) {
   const q = useLoad(loadBoard, "live-board");
-  const [tab, setTab] = useState<BoardSection>("deal");
+  const bookQ = useLoad(loadBook, "book");
+  const [tab, setTab] = useState<Tab>("matches");
+  const [allMine, setAllMine] = useState(false);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
 
   if (q.error && !q.data) return <ErrorBox error={q.error} onRetry={q.reload} />;
@@ -30,7 +35,8 @@ export default function LiveBoard({ today }: { today: string }) {
 
   const asOf = rows.reduce((m, r) => (r.as_of > m ? r.as_of : m), "");
   const mine = onKuran(rows);
-  const count = (s: BoardSection) => rows.filter((r) => r.section === s).length;
+  const count = (s: Tab) => (s === "matches" ? bookQ.data?.matches.length ?? 0 : rows.filter((r) => r.section === s).length);
+  const cap = capacity(rows);
 
   const done = async (r: BoardRow) => {
     setHidden((h) => new Set(h).add(r.id));
@@ -45,11 +51,19 @@ export default function LiveBoard({ today }: { today: string }) {
         <span className="muted small">From CRM, Gmail, Slack and calls · updated {fmtDateTime(asOf)}</span>
       </div>
 
+      <div className="lb-cap" aria-label="Capacity in nodes">
+        <div><span className="k">Buyers need · Dec/Jan</span><b>{cap.demandNow}</b><span className="muted">nodes</span></div>
+        <div><span className="k">We can place · Dec–Feb</span><b>{cap.supplyNow}</b><span className="muted">nodes</span></div>
+        <div><span className="k">Buyers need · Q1–Q2</span><b>{cap.demandQ1}</b><span className="muted">nodes</span></div>
+        <div><span className="k">We can place · Q1</span><b>{cap.supplyQ1}</b><span className="muted">nodes</span></div>
+        <Link to="/book" className="lb-book">Open the Book →</Link>
+      </div>
+
       {mine.length > 0 && (
         <div className="lb-mine">
-          <h3>On you ({mine.length})</h3>
+          <h3>On you · do these first ({mine.length})</h3>
           <ol>
-            {mine.map((r) => {
+            {(allMine ? mine : mine.slice(0, 5)).map((r) => {
               const d = dueLabel(r.due, today);
               return (
                 <li key={r.id}>
@@ -60,6 +74,7 @@ export default function LiveBoard({ today }: { today: string }) {
               );
             })}
           </ol>
+          {mine.length > 5 && <button type="button" className="link-btn" onClick={() => setAllMine(!allMine)}>{allMine ? "Show top 5" : `Show all ${mine.length}`}</button>}
         </div>
       )}
 
@@ -72,7 +87,9 @@ export default function LiveBoard({ today }: { today: string }) {
       </div>
 
       <div className="lb-panel" role="tabpanel">
-        {groupBoard(rows, tab).map((g) => (
+        {tab === "matches" ? (
+          bookQ.data ? <MatchList matches={bookQ.data.matches} parties={bookQ.data.parties} bookLink /> : bookQ.error ? <ErrorBox error={bookQ.error} onRetry={bookQ.reload} /> : <Loading what="Getting matches…" />
+        ) : groupBoard(rows, tab).map((g) => (
           <div key={g.id} className={`lb-group lb-${g.id}`}>
             <h3 className="muted-head">{g.label} · {g.rows.length}</h3>
             <ul className="lb-list">

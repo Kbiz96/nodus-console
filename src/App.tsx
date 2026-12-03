@@ -12,6 +12,7 @@ import SetPassword from "./pages/SetPassword.tsx";
 import Today from "./pages/Today.tsx";
 import Home from "./pages/Home.tsx";
 import Pipeline from "./pages/Pipeline.tsx";
+import Book from "./pages/Book.tsx";
 import Leads from "./pages/Leads.tsx";
 import Review from "./pages/Review.tsx";
 import Priorities from "./pages/Priorities.tsx";
@@ -122,6 +123,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/pipeline" element={<Pipeline />} />
+        <Route path="/book" element={<Book />} />
         <Route path="/leads" element={<Leads />} />
         <Route path="/review" element={<Review />} />
         <Route path="/priorities" element={<Priorities />} />

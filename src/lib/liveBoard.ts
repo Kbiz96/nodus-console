@@ -19,10 +19,11 @@ export interface BoardRow {
   protected: boolean;
   source: string | null;
   deal_id: string | null;
+  nodes: number | null;
   as_of: string;
 }
 
-export const BOARD_COLS = "id,section,bucket,rank,title,who,what,status,next_step,ball,due,protected,source,deal_id,as_of";
+export const BOARD_COLS = "id,section,bucket,rank,title,who,what,status,next_step,ball,due,protected,source,deal_id,nodes,as_of";
 
 /** Bucket order and labels per section; unknown buckets go last under their own name. */
 export const BUCKETS: Record<BoardSection, { id: string; label: string }[]> = {
@@ -66,4 +67,84 @@ export function dueLabel(due: string | null, today: string): { text: string; ton
   if (due < today) return { text: "Overdue", tone: "late" };
   if (due === today) return { text: "Today", tone: "today" };
   return { text: due, tone: "" };
+}
+
+/* ---------- Matchmaking and the Book (offtakers, operators, brokers) ---------- */
+
+export type MatchStatus = "idea" | "offered" | "intro" | "contract" | "won" | "blocked";
+export type Fit = "strong" | "ok" | "stretch";
+export type PartySide = "offtaker" | "operator" | "broker";
+export type PartyState = "live" | "in_contact" | "prospect" | "cold";
+
+export interface Party {
+  id: string;
+  side: PartySide;
+  state: PartyState;
+  rank: number;
+  name: string;
+  people: string | null;
+  summary: string | null;
+  listings: string | null;
+  gate: string | null;
+  channel: string | null;
+  last_touch: string | null;
+  next_step: string | null;
+  ball: Ball | null;
+  deal_id: string | null;
+}
+
+export interface Match {
+  id: string;
+  rank: number;
+  need: string;
+  buyer_id: string | null;
+  supplier_id: string | null;
+  offer: string | null;
+  fit: Fit;
+  status: MatchStatus;
+  gap: string | null;
+  next_step: string | null;
+  ball: Ball | null;
+}
+
+export const PARTY_COLS = "id,side,state,rank,name,people,summary,listings,gate,channel,last_touch,next_step,ball,deal_id";
+export const MATCH_COLS = "id,rank,need,buyer_id,supplier_id,offer,fit,status,gap,next_step,ball";
+
+/** Furthest along first: money closest to landing is what to look at. */
+export const MATCH_ORDER: { id: MatchStatus; label: string }[] = [
+  { id: "won", label: "Won" },
+  { id: "contract", label: "In contract" },
+  { id: "intro", label: "Introduced" },
+  { id: "offered", label: "Offered to buyer" },
+  { id: "idea", label: "Ideas to test" },
+  { id: "blocked", label: "Blocked" },
+];
+
+export const STATE_LABEL: Record<PartyState, string> = { live: "Live", in_contact: "In contact", prospect: "Prospects", cold: "Cold" };
+
+export function groupMatches(ms: Match[]): { id: MatchStatus; label: string; rows: Match[] }[] {
+  return MATCH_ORDER.map((s) => ({ ...s, rows: ms.filter((m) => m.status === s.id).sort((a, b) => a.rank - b.rank) })).filter((g) => g.rows.length > 0);
+}
+
+/** Matches touching one party, either side. */
+export function matchesFor(partyId: string, ms: Match[]): Match[] {
+  return ms.filter((m) => m.buyer_id === partyId || m.supplier_id === partyId);
+}
+
+/** Days since a date (UK day strings), null when unknown. */
+export function daysSince(day: string | null, today: string): number | null {
+  if (!day) return null;
+  const ms = Date.parse(`${today}T00:00:00Z`) - Date.parse(`${day}T00:00:00Z`);
+  return Number.isFinite(ms) ? Math.max(0, Math.round(ms / 86400000)) : null;
+}
+
+/** Node totals for the capacity strip: demand vs supply, near (Dec/Jan) and Q1. */
+export function capacity(rows: BoardRow[]): { demandNow: number; demandQ1: number; supplyNow: number; supplyQ1: number } {
+  const sum = (f: (r: BoardRow) => boolean) => rows.filter(f).reduce((n, r) => n + (r.nodes ?? 0), 0);
+  return {
+    demandNow: sum((r) => r.section === "requirement" && r.bucket === "now"),
+    demandQ1: sum((r) => r.section === "requirement" && r.bucket === "q1"),
+    supplyNow: sum((r) => r.section === "supply" && (r.bucket === "now" || r.bucket === "jan")),
+    supplyQ1: sum((r) => r.section === "supply" && r.bucket === "q1"),
+  };
 }
