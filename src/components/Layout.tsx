@@ -14,7 +14,8 @@ interface Item { to: string; label: string; icon: IconName; end?: boolean }
 
 /** The screens that run Kuran's day. Everything else sits under More. */
 const PRIMARY: Item[] = [
-  { to: "/", label: "Today", icon: "focus", end: true },
+  { to: "/", label: "Demand", icon: "focus", end: true },
+  { to: "/live", label: "Live deals", icon: "deals" },
   { to: "/book", label: "Book", icon: "contacts" },
   { to: "/pipeline", label: "Pipeline", icon: "deals" },
   { to: "/board", label: "Engine", icon: "engine" },

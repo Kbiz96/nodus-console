@@ -60,3 +60,20 @@ test("daysSince and capacity", () => {
   ]);
   assert.deepEqual(c, { demandNow: 128, demandQ1: 64, supplyNow: 48, supplyQ1: 0 });
 });
+
+import { arrivedLabel, requirementsByDay } from "../src/lib/liveBoard.ts";
+
+test("requirementsByDay: newest first, grouped by arrival, passed last", () => {
+  const g = requirementsByDay([
+    row({ title: "old", section: "requirement", bucket: "q1", received: "2026-10-28" }),
+    row({ title: "mohd", section: "requirement", bucket: "now", received: "2026-12-03" }),
+    row({ title: "eric", section: "requirement", bucket: "now", received: "2026-12-02" }),
+    row({ title: "bb", section: "requirement", bucket: "now", received: "2026-11-28" }),
+    row({ title: "cosine", section: "requirement", bucket: "closed", received: "2026-12-01" }),
+    row({ title: "deal", section: "deal", received: "2026-12-03" }),
+  ], "2026-12-03");
+  assert.deepEqual(g.map((x) => [x.id, x.rows.map((r) => r.title)]), [
+    ["today", ["mohd"]], ["yesterday", ["eric"]], ["week", ["bb"]], ["older", ["old"]], ["closed", ["cosine"]],
+  ]);
+  assert.equal(arrivedLabel("2026-12-01", "2026-12-03"), "2d ago");
+});

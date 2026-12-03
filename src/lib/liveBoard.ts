@@ -20,10 +20,13 @@ export interface BoardRow {
   source: string | null;
   deal_id: string | null;
   nodes: number | null;
+  received: string | null;
+  channel: string | null;
+  party_id: string | null;
   as_of: string;
 }
 
-export const BOARD_COLS = "id,section,bucket,rank,title,who,what,status,next_step,ball,due,protected,source,deal_id,nodes,as_of";
+export const BOARD_COLS = "id,section,bucket,rank,title,who,what,status,next_step,ball,due,protected,source,deal_id,nodes,received,channel,party_id,as_of";
 
 /** Bucket order and labels per section; unknown buckets go last under their own name. */
 export const BUCKETS: Record<BoardSection, { id: string; label: string }[]> = {
@@ -147,4 +150,29 @@ export function capacity(rows: BoardRow[]): { demandNow: number; demandQ1: numbe
     supplyNow: sum((r) => r.section === "supply" && (r.bucket === "now" || r.bucket === "jan")),
     supplyQ1: sum((r) => r.section === "supply" && r.bucket === "q1"),
   };
+}
+
+/** The demand desk: every requirement, newest in first, grouped by when it landed. Passed ones sit last. */
+export function requirementsByDay(rows: BoardRow[], today: string): { id: string; label: string; rows: BoardRow[] }[] {
+  const reqs = rows.filter((r) => r.section === "requirement");
+  const open = reqs.filter((r) => r.bucket !== "closed")
+    .sort((a, b) => (b.received ?? "").localeCompare(a.received ?? "") || a.rank - b.rank);
+  const age = (r: BoardRow) => daysSince(r.received, today);
+  const groups = [
+    { id: "today", label: "Today", rows: open.filter((r) => age(r) === 0) },
+    { id: "yesterday", label: "Yesterday", rows: open.filter((r) => age(r) === 1) },
+    { id: "week", label: "This week", rows: open.filter((r) => { const a = age(r); return a != null && a >= 2 && a <= 7; }) },
+    { id: "older", label: "Older, still open", rows: open.filter((r) => { const a = age(r); return a == null || a > 7; }) },
+    { id: "closed", label: "Passed or closed", rows: reqs.filter((r) => r.bucket === "closed") },
+  ];
+  return groups.filter((g) => g.rows.length > 0);
+}
+
+/** "Today", "Yesterday", "3d ago", or the date. */
+export function arrivedLabel(day: string | null, today: string): string {
+  const a = daysSince(day, today);
+  if (a == null) return "Date unknown";
+  if (a === 0) return "Today";
+  if (a === 1) return "Yesterday";
+  return `${a}d ago`;
 }

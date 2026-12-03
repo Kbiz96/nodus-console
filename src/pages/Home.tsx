@@ -32,7 +32,7 @@ type Tab = (typeof TABS)[number];
 const TAB_KEY = "nodus-home-tab";
 
 /** One button, one chat: plug the buy-side, sell-side and money gaps on every desk deal. Full method in the project doc. */
-const OPERATOR_PROMPT = [
+export const OPERATOR_PROMPT = [
   "Nodus operator sweep. Follow nodus/00-operating/OPERATOR-SWEEP.md exactly.",
   "Work every deal on the desk (deals where heat = Hot) plus the active priorities.",
   "Start from what already exists (outreach incl. parked, lead_candidates, CRM notes, matches, Gmail); never re-email anyone.",
@@ -98,7 +98,6 @@ export default function Home() {
   }, [reloadLive]);
   const [done, toggleDone] = useDone(day);
 
-  const deskQ = useLoad(loadDesk, "desk");
   const [tab, setTabState] = useState<Tab>(() => {
     const t = remember(TAB_KEY);
     return (TABS as readonly string[]).includes(t ?? "") ? (t as Tab) : "send";
@@ -152,16 +151,6 @@ export default function Home() {
 
       <LiveBoard today={day} />
 
-      <section className="desk" aria-labelledby="h-desk">
-        <div className="today-sec">
-          <h2 id="h-desk">On the desk</h2>
-          <span className="desk-acts">
-            <AskClaude className="btn primary" prompt={OPERATOR_PROMPT}><Icon.claude />Operator sweep</AskClaude>
-            <Link to="/deals" className="small muted">All deals</Link>
-          </span>
-        </div>
-        <Desk q={deskQ} today={day} hide={(id) => dz.is("deal", id)} />
-      </section>
 
       <section className="work" id="work" aria-label="Work">
         <div className="work-tabs" role="tablist" aria-label="What to work on">

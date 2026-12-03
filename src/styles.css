@@ -1757,3 +1757,37 @@ details.home-mandates[open] > summary > span:first-child::before { content: "−
 .book-matches summary { cursor: pointer; color: var(--mint); font-size: 0.82rem; }
 .book-matches .mm { margin-top: 0.5rem; }
 @media (max-width: 640px) { .book-grid { grid-template-columns: minmax(0, 1fr); } .book-search { margin-left: 0; max-width: none; width: 100%; } }
+
+/* Demand desk (3 Dec 2026): requirements newest first, grouped by arrival day. */
+.lb-cap { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.rq { display: flex; flex-direction: column; gap: 1rem; }
+.rq-dayhead { margin: 0 0 0.45rem; display: flex; gap: 0.5rem; align-items: baseline; font: 600 0.95rem/1.2 var(--sans); }
+.rq-today .rq-dayhead span:first-child { color: var(--mint); }
+.rq-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.rq-row { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: 0.9rem; border: 1px solid var(--line); background: rgba(16, 24, 23, 0.88); padding: 0.8rem 0.95rem; align-items: start; }
+.rq-today .rq-row { border-color: rgba(181, 255, 240, 0.45); border-left: 3px solid var(--mint); }
+.rq-yesterday .rq-row { border-left: 3px solid var(--teal); }
+.rq-row.is-closed { opacity: 0.55; }
+.rq-when { display: flex; flex-direction: column; gap: 0.3rem; }
+.rq-arrived { font: 600 0.95rem/1.1 var(--sans); color: var(--ink-2); }
+.rq-arrived.is-today { color: var(--mint); }
+.rq-chan { font: 500 10px/1.3 var(--mono); letter-spacing: 0.06em; color: var(--ink-4); }
+.rq-main { min-width: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.rq-main p { margin: 0; }
+.rq-who { font: 600 1.05rem/1.25 var(--sans); color: var(--ink); }
+.rq-title { font-size: 0.95rem; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.rq-nodes { font: 500 11px/1 var(--mono); color: var(--mint); border: 1px solid rgba(181, 255, 240, 0.35); padding: 3px 6px; }
+.rq-what { font-size: 0.86rem; color: var(--ink-3); }
+.rq-status { font-size: 0.84rem; color: var(--ink-3); }
+.rq-matches { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.rq-match { font-size: 0.78rem; padding: 3px 8px; border: 1px solid var(--line); color: var(--ink-2); }
+.rq-match.ms-contract, .rq-match.ms-won { border-color: rgba(126, 224, 168, 0.5); color: var(--good); }
+.rq-match.ms-intro, .rq-match.ms-offered { border-color: rgba(118, 178, 165, 0.5); color: var(--mint); }
+.rq-match.ms-blocked { opacity: 0.6; }
+.rq-nomatch { font-size: 0.78rem; color: var(--warn); }
+.rq-done { margin-top: 0; }
+@media (max-width: 640px) {
+  .rq-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .rq-when { grid-column: 1 / -1; flex-direction: row; gap: 0.6rem; align-items: baseline; }
+}
+.book-acts { display: flex; gap: 0.9rem; align-items: center; margin: 0.6rem 0 0.2rem; }
